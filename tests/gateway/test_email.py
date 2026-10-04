@@ -1159,7 +1159,10 @@ class TestImapConnectionCleanup(unittest.TestCase):
             results = adapter._fetch_new_messages(lambda _c: True)
 
         self.assertEqual(results, [])
-        mock_imap.logout.assert_called_once()
+        # Transiente Fetch-Fehler werden mit einer frischen IMAP-Session pro
+        # Versuch retries. Die Garantie ist "logout wird aufgerufen", nicht
+        # mehr "genau einmal" — bei 3 Versuchen sind es 3 Logouts.
+        self.assertGreaterEqual(mock_imap.logout.call_count, 1)
 
 
 class TestImapIdExtensionForNetEase(unittest.TestCase):
